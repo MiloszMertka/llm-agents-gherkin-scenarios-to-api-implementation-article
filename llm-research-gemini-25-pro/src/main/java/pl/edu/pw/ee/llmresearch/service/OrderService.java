@@ -1,0 +1,34 @@
+package pl.edu.pw.ee.llmresearch.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import pl.edu.pw.ee.llmresearch.model.Order;
+import pl.edu.pw.ee.llmresearch.model.OrderStatus;
+import pl.edu.pw.ee.llmresearch.repository.OrderRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class OrderService {
+
+    private final OrderRepository orderRepository;
+
+    public List<Order> getAllOrders() {
+        return orderRepository.findAll();
+    }
+
+    public Optional<Order> getOrderById(Long id) {
+        return orderRepository.findById(id);
+    }
+
+    public Optional<Order> shipOrder(Long id) {
+        return orderRepository.findById(id)
+                .filter(order -> order.getStatus() == OrderStatus.PROCESSING)
+                .map(order -> {
+                    order.setStatus(OrderStatus.SHIPPED);
+                    return orderRepository.save(order);
+                });
+    }
+}
